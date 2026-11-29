@@ -62,3 +62,16 @@ PostgreSQL executes each migration inside a transaction. If it fails partway, th
 2. **Create Backup:** Run `./scripts/backups.sh` to produce a compressed `.dump` file in `./backups/`.
 3. **Isolated Restore:** Restore into a non-production database (`retailflow_test`) using `./scripts/restore.sh <dump_file> <target_url>`.
 4. **Verify Records:** Confirm row counts and run integration smoke tests against the restored environment.
+
+### Drill Record (Executed 2026-11-29)
+- **Database Unavailability Simulation:** Verified in [tests/health.test.ts](../tests/health.test.ts) using an unreachable PostgreSQL port (`localhost:59999`):
+  - `GET /health/live` returned `200 OK` (`{"status":"ok"}`) so the orchestrator does not loop-restart Node.js.
+  - `GET /health/ready` returned `503 Service Unavailable` (`{"status":"unready","database":"disconnected"}`) so traffic stops routing until the DB recovers.
+- **Backup & Isolated Restore:**
+  - Ran `pg_dump -Fc --no-owner --no-privileges` against `retailflow_dev` $\rightarrow$ produced `backups/drill_recovery.dump` (`44,015` bytes).
+  - Ran `pg_restore --clean --if-exists --no-owner --no-privileges` into isolated `retailflow_test`.
+  - **Record Verification:** Source counts (`{"products":15,"orders":100,"customers":10,"refunds":7}`) matched restored counts (`{"products":15,"orders":100,"customers":10,"refunds":7}`) identically.
+- **What Was Improved / Learned:**
+  - Confirmed `--no-owner --no-privileges` avoids role-mismatch failures between environments.
+  - Added automated health probe unavailability coverage in `tests/health.test.ts`.
+  - Note: Any writes occurring after a snapshot is taken until the next scheduled backup would be lost in a full restore (RPO equals backup interval).
