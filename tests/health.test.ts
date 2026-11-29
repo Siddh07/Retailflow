@@ -29,8 +29,16 @@ afterAll(async () => {
 });
 
 describe('P9-11 — Liveness and Readiness Health Probes', () => {
-    it('returns 200 OK on /health/live and /health/ready when database is connected', async () => {
+    it('returns 200 OK on / with service summary and on /health/live and /health/ready when database is connected', async () => {
         const app = createApp(db, authConfig);
+
+        const rootRes = await request(app).get('/').expect(200);
+        expect(rootRes.body).toEqual({
+            service: 'retailflow-api',
+            status: 'running',
+            health: '/health/ready',
+            apiBase: '/api/v1',
+        });
 
         const liveRes = await request(app).get('/health/live').expect(200);
         expect(liveRes.body.status).toBe('ok');
