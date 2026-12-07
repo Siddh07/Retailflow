@@ -75,3 +75,15 @@ PostgreSQL executes each migration inside a transaction. If it fails partway, th
   - Confirmed `--no-owner --no-privileges` avoids role-mismatch failures between environments.
   - Added automated health probe unavailability coverage in `tests/health.test.ts`.
   - Note: Any writes occurring after a snapshot is taken until the next scheduled backup would be lost in a full restore (RPO equals backup interval).
+
+---
+
+## 4. Render Deployment & Live Smoke Check
+
+- **Database Connection Strings:**
+  - **Web Service (`Retailflow`):** Use Render's **Internal Database URL** (`@dpg-...-a/...`) in the service **Environment** settings so traffic stays on Render's private network.
+  - **Local Admin / Backups / Prisma Studio:** Use Render's **External Database URL** (`@dpg-...render.com/...?sslmode=verify-full`) temporarily in your shell, and clear `$env:DATABASE_URL` immediately afterward.
+- **Live Verification Record (Executed 2026-12-07):**
+  - Confirmed `GET https://retailflow-cejj.onrender.com/health/ready` returns `{"status":"ready","database":"connected"}`.
+  - Verified live Admin authentication (`POST /api/v1/auth/login`), product creation (`POST /api/v1/products`), cash checkout (`POST /api/v1/orders/checkout`), and low-stock reporting (`GET /api/v1/analytics/low-stock`).
+

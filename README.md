@@ -38,3 +38,10 @@ npm run build
 npm start
 ```
 
+## API & Operations Notes
+- **Health Probes:** `GET /health/live` (process liveness) and `GET /health/ready` (PostgreSQL readiness).
+- **Admin Bootstrap:** Run `npm run bootstrap:admin` to create the initial `ADMIN` user (set `ALLOW_REMOTE_BOOTSTRAP=true` when targeting a remote database).
+- **Security Headers:** State-changing requests (`POST`, `PATCH`, `DELETE`) under `/api/*` require `X-CSRF-Protection: 1`. `POST /api/v1/orders/checkout` also requires an `Idempotency-Key` header.
+- **Runbook:** See [docs/operations.md](docs/operations.md) for request tracing, migrations, backups, and deployment checks.
+
+
